@@ -1,0 +1,6 @@
+{
+  "name": "Offline Poultry Disease Detector",
+  "description": "Standalone offline poultry disease screening application using on-device fecal image analysis and a local veterinary knowledge base.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
