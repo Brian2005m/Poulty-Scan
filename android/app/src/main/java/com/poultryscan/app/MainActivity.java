@@ -7,6 +7,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
+import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -17,12 +18,14 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen.installSplashScreen(this);
+        super.onCreate(savedInstanceState);
+
         EdgeToEdge.enable(
             this,
             SystemBarStyle.light(Color.WHITE, Color.WHITE),
             SystemBarStyle.light(Color.WHITE, Color.WHITE)
         );
-        super.onCreate(savedInstanceState);
 
         View decorView = getWindow().getDecorView();
         decorView.setBackgroundColor(Color.WHITE);
