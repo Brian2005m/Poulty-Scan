@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated farmer or veterinarian account profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "farmName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["farmer", "veterinarian"]
+        },
+        "specialty": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "farmName", "accountType", "specialty", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for a user account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "CloudScanRecord": {
+      "title": "CloudScanRecord",
+      "description": "Synced poultry fecal scan analysis record owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "diseaseId": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "coccidiosis",
+            "newcastle",
+            "gumboro",
+            "salmonellosis",
+            "ecoli",
+            "avian_influenza",
+            "parasites",
+            "nutritional"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Normal", "Mild", "Moderate", "Severe", "Critical"]
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "isInconclusive": {
+          "type": "boolean"
+        },
+        "inconclusiveReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "thumbnailDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 45000
+        },
+        "clientTimestamp": {
+          "type": "number"
+        },
+        "metrics": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "diseaseId",
+        "severity",
+        "confidence",
+        "isInconclusive",
+        "inconclusiveReason",
+        "thumbnailDataUrl",
+        "clientTimestamp",
+        "metrics",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VetConsultation": {
+      "title": "VetConsultation",
+      "description": "Live tele-consultation session between a poultry farmer and a veterinarian.",
+      "type": "object",
+      "properties": {
+        "farmerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "farmerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "vetId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "vetName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "diseaseId": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "coccidiosis",
+            "newcastle",
+            "gumboro",
+            "salmonellosis",
+            "ecoli",
+            "avian_influenza",
+            "parasites",
+            "nutritional"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Normal", "Mild", "Moderate", "Severe", "Critical"]
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "thumbnailDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 45000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "active", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "farmerId",
+        "farmerName",
+        "vetId",
+        "vetName",
+        "subject",
+        "notes",
+        "diseaseId",
+        "severity",
+        "confidence",
+        "thumbnailDataUrl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConsultationMessage": {
+      "title": "ConsultationMessage",
+      "description": "Real-time chat message inside a veterinary tele-consultation.",
+      "type": "object",
+      "properties": {
+        "farmerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vetId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["farmer", "veterinarian"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "farmerId",
+        "vetId",
+        "senderId",
+        "senderName",
+        "senderRole",
+        "text",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account registration profile (non-PII fields)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only private PII information."
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/CloudScanRecord" },
+      "description": "Cloud-synchronized poultry fecal scan backup records."
+    },
+    "/consultations/{consultationId}": {
+      "schema": { "$ref": "#/entities/VetConsultation" },
+      "description": "Remote veterinary tele-consultation rooms."
+    },
+    "/consultations/{consultationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConsultationMessage" },
+      "description": "Live chat messages within a veterinary consultation."
+    }
+  }
+}

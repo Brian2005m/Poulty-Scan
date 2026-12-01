@@ -1,0 +1,331 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection probe
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Phase 3: Global Hardened Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'wachira.18400@students.kyu.ac.ke' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDiseaseId(val) {
+      return val is string && val in [
+        'normal',
+        'coccidiosis',
+        'newcastle',
+        'gumboro',
+        'salmonellosis',
+        'ecoli',
+        'avian_influenza',
+        'parasites',
+        'nutritional'
+      ];
+    }
+
+    function isValidSeverity(val) {
+      return val is string && val in ['Normal', 'Mild', 'Moderate', 'Severe', 'Critical'];
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'farmName', 'accountType', 'specialty', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'farmName', 'accountType', 'specialty', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.farmName is string && data.farmName.size() <= 100
+        && data.accountType is string && data.accountType in ['farmer', 'veterinarian']
+        && data.specialty is string && data.specialty.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserPrivateInfo (PII)
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: CloudScanRecord
+    function isValidCloudScan(data, userId, scanId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'diseaseId', 'severity', 'confidence',
+          'isInconclusive', 'inconclusiveReason', 'thumbnailDataUrl',
+          'clientTimestamp', 'metrics', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'diseaseId', 'severity', 'confidence',
+          'isInconclusive', 'inconclusiveReason', 'thumbnailDataUrl',
+          'clientTimestamp', 'metrics', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == scanId
+        && isValidId(data.userId) && data.userId == userId
+        && isValidDiseaseId(data.diseaseId)
+        && isValidSeverity(data.severity)
+        && data.confidence is number && data.confidence >= 0 && data.confidence <= 100
+        && data.isInconclusive is bool
+        && data.inconclusiveReason is string && data.inconclusiveReason.size() <= 40
+        && data.thumbnailDataUrl is string && data.thumbnailDataUrl.size() <= 45000
+        && data.clientTimestamp is number && data.clientTimestamp > 0
+        && data.metrics is map
+        && data.metrics.keys().hasOnly([
+          'brownRatio', 'whiteUrateRatio', 'redBloodRatio', 'brightGreenRatio',
+          'yellowSulfurRatio', 'darkNecroticRatio', 'moistureSheen',
+          'textureContrast', 'meanLuminance', 'organicCoverage'
+        ])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: VetConsultation
+    function isValidConsultation(data) {
+      return data.keys().hasAll([
+          'farmerId', 'farmerName', 'vetId', 'vetName', 'subject', 'notes',
+          'diseaseId', 'severity', 'confidence', 'thumbnailDataUrl',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'farmerId', 'farmerName', 'vetId', 'vetName', 'subject', 'notes',
+          'diseaseId', 'severity', 'confidence', 'thumbnailDataUrl',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.farmerId)
+        && data.farmerName is string && data.farmerName.size() >= 1 && data.farmerName.size() <= 80
+        && data.vetId is string && data.vetId.size() <= 128
+        && data.vetName is string && data.vetName.size() <= 80
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 140
+        && data.notes is string && data.notes.size() <= 1000
+        && isValidDiseaseId(data.diseaseId)
+        && isValidSeverity(data.severity)
+        && data.confidence is number && data.confidence >= 0 && data.confidence <= 100
+        && data.thumbnailDataUrl is string && data.thumbnailDataUrl.size() <= 45000
+        && data.status is string && data.status in ['open', 'active', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ConsultationMessage
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+          'farmerId', 'vetId', 'senderId', 'senderName', 'senderRole', 'text', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'farmerId', 'vetId', 'senderId', 'senderName', 'senderRole', 'text', 'createdAt'
+        ])
+        && isValidId(data.farmerId)
+        && data.vetId is string && data.vetId.size() <= 128
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.senderRole is string && data.senderRole in ['farmer', 'veterinarian']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1500
+        && data.createdAt is timestamp;
+    }
+
+    // Admins registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Users collection (non-PII profile + private PII + cloud-synced scans)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'farmName', 'accountType', 'specialty', 'updatedAt'])
+        );
+      allow delete: if isAdmin();
+
+      match /private/{docId} {
+        allow get: if isVerifiedUser() && isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if isAdmin();
+      }
+
+      match /scans/{scanId} {
+        allow get: if isVerifiedUser() && isValidId(userId) && isValidId(scanId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && isOwner(userId);
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(scanId)
+          && isOwner(userId)
+          && isValidCloudScan(incoming(), userId, scanId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(scanId)
+          && isOwner(userId)
+          && isValidCloudScan(incoming(), userId, scanId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['diseaseId', 'severity', 'confidence', 'isInconclusive', 'inconclusiveReason', 'thumbnailDataUrl', 'clientTimestamp', 'metrics', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(scanId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Veterinary Tele-Consultations
+    match /consultations/{consultationId} {
+      allow get: if isVerifiedUser() && isValidId(consultationId) && (
+        existing().farmerId == request.auth.uid ||
+        existing().vetId == request.auth.uid ||
+        existing().status == 'open' ||
+        isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.farmerId == request.auth.uid ||
+        resource.data.vetId == request.auth.uid ||
+        resource.data.status == 'open'
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(consultationId)
+        && isValidConsultation(incoming())
+        && incoming().farmerId == request.auth.uid
+        && incoming().vetId == ''
+        && incoming().vetName == ''
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(consultationId)
+        && isValidConsultation(incoming())
+        && incoming().farmerId == existing().farmerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().status != 'resolved' && (
+              // Action: Veterinarian joins an open consultation
+              (
+                existing().status == 'open'
+                && existing().vetId == ''
+                && request.auth.uid != existing().farmerId
+                && incoming().vetId == request.auth.uid
+                && isValidId(incoming().vetId)
+                && incoming().vetName.size() >= 1
+                && incoming().status == 'active'
+                && incoming().diff(existing()).affectedKeys().hasOnly(['vetId', 'vetName', 'status', 'updatedAt'])
+              ) ||
+              // Action: Farmer or assigned Veterinarian resolves consultation
+              (
+                (request.auth.uid == existing().farmerId || request.auth.uid == existing().vetId)
+                && incoming().status == 'resolved'
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              ) ||
+              // Action: Farmer updates notes while open or active
+              (
+                request.auth.uid == existing().farmerId
+                && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+              )
+            )
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(consultationId) && (
+        existing().farmerId == request.auth.uid || isAdmin()
+      );
+
+      match /messages/{messageId} {
+        allow get: if isVerifiedUser() && isValidId(consultationId) && isValidId(messageId) && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/consultations/$(consultationId)).data.farmerId == request.auth.uid ||
+          get(/databases/$(database)/documents/consultations/$(consultationId)).data.vetId == request.auth.uid
+        );
+        allow list: if isVerifiedUser() && (
+          resource.data.farmerId == request.auth.uid ||
+          resource.data.vetId == request.auth.uid
+        );
+        allow create: if isVerifiedUser()
+          && isValidId(consultationId)
+          && isValidId(messageId)
+          && isValidMessage(incoming())
+          && incoming().senderId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/consultations/$(consultationId))
+          && get(/databases/$(database)/documents/consultations/$(consultationId)).data.status == 'active'
+          && (
+            get(/databases/$(database)/documents/consultations/$(consultationId)).data.farmerId == request.auth.uid ||
+            get(/databases/$(database)/documents/consultations/$(consultationId)).data.vetId == request.auth.uid
+          )
+          && incoming().farmerId == get(/databases/$(database)/documents/consultations/$(consultationId)).data.farmerId
+          && incoming().vetId == get(/databases/$(database)/documents/consultations/$(consultationId)).data.vetId;
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}

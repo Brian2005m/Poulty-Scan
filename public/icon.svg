@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#1B6B4A"/>
+  <rect x="36" y="36" width="440" height="440" rx="88" stroke="#34966C" stroke-width="6" stroke-opacity="0.45"/>
+  <!-- Diagnostic reticle corners -->
+  <path d="M128 176V140C128 133.373 133.373 128 140 128H176" stroke="#D9F2E4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M384 176V140C384 133.373 378.627 128 372 128H336" stroke="#D9F2E4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M128 336V372C128 378.627 133.373 384 140 384H176" stroke="#D9F2E4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M384 336V372C384 378.627 378.627 384 372 384H336" stroke="#D9F2E4" stroke-width="16" stroke-linecap="round"/>
+  <!-- Stylized poultry crest / shield emblem -->
+  <path d="M256 164C224 164 198 188 198 220C198 237 205 251 215 262L210 326C210 338 220 348 232 348H280C292 348 302 338 302 326L297 262C307 251 314 237 314 220C314 188 288 164 256 164Z" fill="#F7F8F6"/>
+  <path d="M236 168C236 150 246 140 256 140C266 140 276 150 276 168" stroke="#F59E0B" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="242" cy="214" r="9" fill="#14201A"/>
+  <path d="M256 232L278 242L256 252V232Z" fill="#F59E0B"/>
+  <path d="M234 294H278M256 272V316" stroke="#1B6B4A" stroke-width="14" stroke-linecap="round"/>
+</svg>

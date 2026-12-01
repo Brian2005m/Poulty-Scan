@@ -1,0 +1,8 @@
+{
+  "firestore": {
+    "databaseId": "ai-studio-offlinepoultrydi-bcb42898-f77f-43e6-b78e-4fc3b995ce92",
+    "rules": "firestore.rules",
+    "edition": "ENTERPRISE",
+    "dataAccessMode": "FIRESTORE_NATIVE"
+  }
+}
