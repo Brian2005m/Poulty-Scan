@@ -11,12 +11,17 @@
     "lint": "tsc --noEmit",
     "android:init": "vite build && npx cap add android",
     "android:sync": "vite build && npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "ios:init": "vite build && npx cap add ios",
+    "ios:sync": "vite build && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "cap:sync": "vite build && npx cap sync"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/cli": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",

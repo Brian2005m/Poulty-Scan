@@ -286,6 +286,8 @@ export interface TranslationBundle {
     installBtn: string;
     installedLabel: string;
     iosInstallHint: string;
+    macInstallBtn: string;
+    macInstallHint: string;
     dataSection: string;
     dataDesc: string;
     storedRecordsLabel: string;
@@ -394,7 +396,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       resendVerifyBtn: 'Resend Verification Email',
       verifySentNotice: 'Verification email sent. Check your inbox and spam folder.',
       verifyStillPending: 'Your email is not verified yet. Please tap the verification link sent to your inbox first.',
-      nativeGoogleUnavailableNote: 'Google popup login is blocked inside Android WebViews. Please sign in or create an account with your Email and Password above.',
+      nativeGoogleUnavailableNote: 'Google popup login is unavailable inside the native iOS/Android/Mac app shell. Please sign in or create an account with your Email and Password above.',
       emailProviderDisabledNote: 'Email/Password sign-in is not enabled yet in Firebase Console (project gen-lang-client-0847838115). Open Authentication -> Sign-in method -> Email/Password and enable it.',
       invalidCredentialNote: 'Incorrect email or password, or account not found.',
       emailInUseNote: 'An account with this email already exists. Switch to Sign In instead.',
@@ -646,6 +648,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       installBtn: 'Install App',
       installedLabel: 'Installed as standalone app',
       iosInstallHint: 'On iPhone/iPad Safari: tap Share, then select "Add to Home Screen".',
+      macInstallBtn: 'Install on Mac',
+      macInstallHint: 'On Mac Safari: click File -> "Add to Dock..." (or Share -> "Add to Dock"). In Chrome or Edge on Mac, click the Install icon in the address bar.',
       dataSection: 'Local Data Management',
       dataDesc: 'Scan thumbnails and diagnostic logs are stored locally and backed up when signed in.',
       storedRecordsLabel: 'Saved Scan Records',
@@ -662,16 +666,16 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     apk: {
       sectionTag: 'Mac, Apple & Web Package Inspector',
       title: 'Android APK & Contents Preview',
-      subtitle: 'On Mac, iPhone, or iPad, PoultryScan runs natively in your browser/PWA. Load any .apk build (such as PoultryScan-v1.0.2.apk) here to inspect its package manifest, signatures, web bundle, and files.',
+      subtitle: 'On Mac, iPhone, or iPad, PoultryScan runs natively as a standalone app/PWA. Load any .apk build (such as PoultryScan-v1.0.4.apk) here to inspect its package manifest, signatures, web bundle, and files.',
       chooseApkBtn: 'Open .apk File to Preview',
       loadingBtn: 'Reading APK...',
       specAndroidRange: 'Supported Android',
       specPackageId: 'Package ID',
       specSigning: 'APK Signatures',
       specAppleNoteLabel: 'Mac / Apple Support',
-      specAppleNoteValue: 'Web/PWA + In-Browser APK Preview',
+      specAppleNoteValue: 'iOS/iPadOS App + Mac (PWA / Apple Silicon) + APK Preview',
       emptyTitle: 'Drop or Choose an Android .apk File',
-      emptyDesc: 'Select PoultryScan-v1.0.2.apk on your Mac or Apple device to inspect every file, icon, web asset, certificate, and Android version spec offline.',
+      emptyDesc: 'Select PoultryScan-v1.0.4.apk on your Mac or Apple device to inspect every file, icon, web asset, certificate, and Android version spec offline.',
       filesCountLabel: 'files inside',
       uncompressedLabel: 'Uncompressed Size',
       webAssetsLabel: 'Bundled Web Files',
@@ -769,7 +773,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       resendVerifyBtn: 'Tuma Tena Kiungo',
       verifySentNotice: 'Barua pepe ya uthibitisho imetumwa. Angalia kikasha chako.',
       verifyStillPending: 'Barua pepe bado haijathibitishwa. Tafadhali bofya kiungo kilichotumwa kwanza.',
-      nativeGoogleUnavailableNote: 'Dirisha la Google halifanyi kazi ndani ya programu ya Android. Tumia Barua Pepe na Nenosiri hapo juu.',
+      nativeGoogleUnavailableNote: 'Dirisha la Google halipatikani ndani ya programu ya simu/Mac. Tumia Barua Pepe na Nenosiri hapo juu.',
       emailProviderDisabledNote: 'Huduma ya Barua Pepe na Nenosiri bado haijawashwa kwenye Firebase Console (gen-lang-client-0847838115). Fungua Authentication -> Sign-in method -> Email/Password kisha iwashe.',
       invalidCredentialNote: 'Barua pepe au nenosiri si sahihi.',
       emailInUseNote: 'Akaunti ya barua pepe hii tayari ipo. Chagua Ingia.',
@@ -1021,6 +1025,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       installBtn: 'Sakinisha App',
       installedLabel: 'Imesakinishwa',
       iosInstallHint: 'Kwenye iPhone/iPad Safari: bonyeza Share kisha "Add to Home Screen".',
+      macInstallBtn: 'Sakinisha kwenye Mac',
+      macInstallHint: 'Kwenye Mac Safari: bofya File -> "Add to Dock..." (au Share -> "Add to Dock"). Kwenye Chrome/Edge ya Mac, bofya aikoni ya Install kwenye upau wa anwani.',
       dataSection: 'Usimamizi wa Data',
       dataDesc: 'Vipimo huhifadhiwa ndani ya kifaa na kusawazishwa ukiingia.',
       storedRecordsLabel: 'Vipimo Vilivyohifadhiwa',
@@ -1044,9 +1050,9 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
       specPackageId: 'Kitambulisho (Package ID)',
       specSigning: 'Sahihi za APK',
       specAppleNoteLabel: 'Mac / Apple',
-      specAppleNoteValue: 'Web/PWA + Ukaguzi wa APK',
+      specAppleNoteValue: 'App ya iOS/iPadOS + Mac (PWA / Apple Silicon) + APK Preview',
       emptyTitle: 'Pakia au Buruta Faili la Android .apk',
-      emptyDesc: 'Chagua PoultryScan-v1.0.2.apk kwenye Mac au kifaa cha Apple ili kukagua faili zote za ndani bila kuhitaji Android Studio.',
+      emptyDesc: 'Chagua PoultryScan-v1.0.4.apk kwenye Mac au kifaa cha Apple ili kukagua faili zote za ndani bila kuhitaji Android Studio.',
       filesCountLabel: 'faili ndani',
       uncompressedLabel: 'Ukubwa Halisi',
       webAssetsLabel: 'Faili za Wavuti',

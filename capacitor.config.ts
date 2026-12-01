@@ -12,6 +12,12 @@ const config: CapacitorConfig = {
     captureInput: true,
     webContentsDebuggingEnabled: false,
   },
+  ios: {
+    contentInset: 'automatic',
+    allowsLinkPreview: false,
+    scrollEnabled: true,
+    preferredContentMode: 'recommended',
+  },
   plugins: {
     SystemBars: {
       insetsHandling: 'disable',
