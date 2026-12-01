@@ -83,6 +83,92 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
+      // Unwrap Tailwind v4 @layer blocks so Android System WebView < 99 and Safari < 15.4
+      // apply all layout and utility styles cleanly instead of dropping @layer blocks.
+      {
+        name: 'unwrap-css-layers',
+        apply: 'build',
+        generateBundle(_options, bundle): void {
+          const stripLayerDeclarations = (input: string) =>
+            input.replace(/@layer\s+[a-zA-Z0-9_,\s-]+;/g, '');
+
+          const unwrapLayerBlocks = (input: string): string => {
+            let css = stripLayerDeclarations(input);
+            let searchFrom = 0;
+
+            while (true) {
+              const match = /@layer\s+[a-zA-Z0-9_-]+\s*\{/g;
+              match.lastIndex = searchFrom;
+              const found = match.exec(css);
+              if (!found) break;
+
+              const openBraceIdx = found.index + found[0].length - 1;
+              let depth = 0;
+              let inSingle = false;
+              let inDouble = false;
+              let inComment = false;
+              let closeBraceIdx = -1;
+
+              for (let i = openBraceIdx; i < css.length; i++) {
+                const ch = css[i];
+                const prev = i > 0 ? css[i - 1] : '';
+                const next = i + 1 < css.length ? css[i + 1] : '';
+
+                if (inComment) {
+                  if (ch === '*' && next === '/') {
+                    inComment = false;
+                    i++;
+                  }
+                  continue;
+                }
+                if (inSingle) {
+                  if (ch === "'" && prev !== '\\') inSingle = false;
+                  continue;
+                }
+                if (inDouble) {
+                  if (ch === '"' && prev !== '\\') inDouble = false;
+                  continue;
+                }
+                if (ch === '/' && next === '*') {
+                  inComment = true;
+                  i++;
+                  continue;
+                }
+                if (ch === "'") {
+                  inSingle = true;
+                  continue;
+                }
+                if (ch === '"') {
+                  inDouble = true;
+                  continue;
+                }
+                if (ch === '{') depth++;
+                else if (ch === '}') {
+                  depth--;
+                  if (depth === 0) {
+                    closeBraceIdx = i;
+                    break;
+                  }
+                }
+              }
+
+              if (closeBraceIdx === -1) break;
+
+              const inner = css.slice(openBraceIdx + 1, closeBraceIdx);
+              css = css.slice(0, found.index) + inner + css.slice(closeBraceIdx + 1);
+              searchFrom = found.index;
+            }
+
+            return css;
+          };
+
+          for (const asset of Object.values(bundle)) {
+            if (asset.type === 'asset' && asset.fileName.endsWith('.css') && typeof asset.source === 'string') {
+              asset.source = unwrapLayerBlocks(asset.source);
+            }
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -108,8 +194,8 @@ export default defineConfig(() => {
       },
     },
     build: {
-      target: ['es2020', 'chrome87', 'safari14'],
-      cssTarget: ['chrome87', 'safari14'],
+      target: ['es2018', 'chrome67', 'safari12'],
+      cssTarget: ['chrome67', 'safari12'],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

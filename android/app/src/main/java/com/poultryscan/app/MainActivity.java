@@ -27,6 +27,10 @@ public class MainActivity extends BridgeActivity {
         View decorView = getWindow().getDecorView();
         decorView.setBackgroundColor(Color.WHITE);
 
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().setBackgroundColor(Color.parseColor("#F7F8F6"));
+        }
+
         WindowInsetsControllerCompat insetsController =
             WindowCompat.getInsetsController(getWindow(), decorView);
         insetsController.setAppearanceLightStatusBars(true);

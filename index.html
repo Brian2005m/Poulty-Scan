@@ -16,13 +16,112 @@
     <meta name="apple-mobile-web-app-title" content="PoultryScan" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <script>
+      // Polyfills for older Android System WebViews (Chrome 67-98) and Safari 12-15
+      (function () {
+        if (typeof globalThis === 'undefined') {
+          window.globalThis = window;
+        }
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (obj, prop) {
+            return obj != null && Object.prototype.hasOwnProperty.call(Object(obj), prop);
+          };
+        }
+        if (!Object.fromEntries) {
+          Object.fromEntries = function (entries) {
+            var out = {};
+            if (!entries) return out;
+            for (var i = 0; i < entries.length; i++) {
+              out[entries[i][0]] = entries[i][1];
+            }
+            return out;
+          };
+        }
+        if (!Array.prototype.at) {
+          Object.defineProperty(Array.prototype, 'at', {
+            value: function (n) {
+              n = Math.trunc(n) || 0;
+              if (n < 0) n += this.length;
+              if (n < 0 || n >= this.length) return undefined;
+              return this[n];
+            },
+            writable: true,
+            configurable: true,
+          });
+        }
+        if (!String.prototype.at) {
+          Object.defineProperty(String.prototype, 'at', {
+            value: function (n) {
+              n = Math.trunc(n) || 0;
+              if (n < 0) n += this.length;
+              if (n < 0 || n >= this.length) return undefined;
+              return this.charAt(n);
+            },
+            writable: true,
+            configurable: true,
+          });
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (search, replacement) {
+            if (search instanceof RegExp) {
+              if (!search.global) throw new TypeError('replaceAll called with non-global RegExp');
+              return this.replace(search, replacement);
+            }
+            return this.split(String(search)).join(String(replacement));
+          };
+        }
+        if (!Promise.allSettled) {
+          Promise.allSettled = function (promises) {
+            return Promise.all(
+              Array.prototype.map.call(promises, function (p) {
+                return Promise.resolve(p).then(
+                  function (value) { return { status: 'fulfilled', value: value }; },
+                  function (reason) { return { status: 'rejected', reason: reason }; }
+                );
+              })
+            );
+          };
+        }
+
+        function showBootError(msg) {
+          var el = document.getElementById('boot-fallback');
+          if (!el) return;
+          el.innerHTML =
+            '<div style="max-width:420px;margin:40px auto;padding:20px;background:#fff;border:1px solid #d4dbd5;border-radius:16px;font-family:system-ui,sans-serif;color:#14201a;">' +
+            '<h2 style="margin:0 0 8px;font-size:17px;">Unable to load PoultryScan</h2>' +
+            '<p style="margin:0 0 10px;font-size:13px;line-height:1.5;color:#4a5951;">Please update <strong>Android System WebView</strong> from Google Play Store, or reload the app.</p>' +
+            '<pre style="margin:0;padding:10px;background:#f7f8f6;border-radius:8px;font-size:11px;white-space:pre-wrap;word-break:break-word;color:#9f0712;">' +
+            String(msg || 'Initialization error').replace(/</g, '&lt;') +
+            '</pre></div>';
+        }
+
+        window.addEventListener('error', function (ev) {
+          if (document.getElementById('boot-fallback')) {
+            showBootError(ev && (ev.message || (ev.error && ev.error.message)));
+          }
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (document.getElementById('boot-fallback')) {
+            var reason = ev && ev.reason;
+            showBootError(reason && reason.message ? reason.message : reason);
+          }
+        });
+      })();
+    </script>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="background:#f7f8f6;color:#14201a;margin:0;">
+    <div id="root">
+      <div id="boot-fallback" style="padding:24px;text-align:center;font-family:system-ui,sans-serif;color:#14201a;">
+        <div style="margin-top:30vh;font-size:16px;font-weight:700;">PoultryScan</div>
+        <div style="margin-top:6px;font-size:12px;color:#5a6860;">Loading offline screening tools...</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
