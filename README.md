@@ -1,19 +1,40 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# PoultryScan — Offline Poultry Disease Detector
 
-# Run and deploy your AI Studio app
+PoultryScan (`com.poultryscan.app`, `v1.0.5`) is an offline-first, cross-platform poultry fecal disease screening, biosecurity management, and tele-veterinary application supporting **Web PWA**, **Android (`API 24–37`)**, and **Apple (`iOS/iPadOS/macOS`)**.
 
-This contains everything you need to run your app locally.
-https://ai.studio/apps/bcb42898-f77f-43e6-b78e-4fc3b995ce92
+## Download Android APK
+
+- **Latest Signed Release (`v1.0.5`):** [releases/PoultryScan-v1.0.5.apk](releases/PoultryScan-v1.0.5.apk)
+- **Direct Download Link:** [`PoultryScan-v1.0.5.apk`](https://github.com/Brian2005m/Poulty-Scan/raw/main/releases/PoultryScan-v1.0.5.apk)
+
+> Enable **Install unknown apps** on your Android device if installing the `.apk` directly outside Google Play.
+
+## Key Features
+
+- **On-Device Fecal Screening:** Local HTML5 Canvas computer vision classification across 9 poultry health categories (`Normal`, `Coccidiosis`, `Newcastle Disease`, `Gumboro`, `Salmonellosis`, `E. coli`, `Avian Influenza`, `Internal Parasites`, and `Nutritional Deficiency`) with inconclusive image-quality gates and 3-worker batch screening.
+- **Offline Persistence & Reference Guide:** IndexedDB scan history, searchable 9-category disease encyclopedia, and instant English (`en`) / Swahili (`sw`) switching.
+- **Biosecurity & Outbreak Risk Engine:** 14-item biosecurity checklist paired with a 0–100 Outbreak Risk Score calculator.
+- **Optional Cloud Sync & Tele-Vet:** Firebase Email/Password authentication (verified accounts), Cloud Firestore scan sync, and real-time farmer–veterinarian case chat.
+- **Cross-Platform Install & APK Inspector:** Installable Workbox PWA (Chrome, Edge, iOS/iPadOS Safari, macOS Safari), Android APK/AAB, Apple Xcode target, and client-side `.apk` package inspector.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js & npm
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` if configuring optional Firebase or Gemini environment variables.
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+4. Build production web assets:
+   ```bash
+   npm run build
+   ```
+
+## Clinical Disclaimer
+
+PoultryScan is an advisory screening aid and does not replace physical veterinary examination or laboratory testing. Consult a licensed poultry veterinarian before medicating or culling birds.
